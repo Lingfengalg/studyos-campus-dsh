@@ -1,0 +1,15 @@
+# Native DSH tool registry; the bundle contains no model or shell tools.
+- insert:
+    - id: studyos-campus
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        transport: stdio
+        serverName: studyos
+        command: !!js process.execPath
+        args:
+          - !!js "ctx.get('profileContext').dir + '/node_modules/studyos-campus-dsh/bridge.mjs'"
+        env:
+          ELECTRON_RUN_AS_NODE: "1"
+          STUDYOS_DSH_PROFILE: !!js "ctx.get('profileContext').dir"
+        toolCallTimeoutMs: 240000
+        failOnStartupError: false

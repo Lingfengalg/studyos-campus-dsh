@@ -1,0 +1,54 @@
+{
+  "name": "studyos-campus-dsh",
+  "version": "1.0.0",
+  "description": "StudyOS Campus · 本地教材与历年卷索引、闪卡、学习进度、复习安排与社区方案",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://campus.840037.xyz/#dsh",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lingfengalg/studyos-campus-dsh.git"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "studyos",
+    "mcp",
+    "flashcards",
+    "education",
+    "local-library",
+    "past-papers"
+  ],
+  "engines": {
+    "dsh": ">=0.2.1-rc.1 <0.3.0 || >=0.4.0-rc.2 <0.5.0",
+    "node": ">=22.14"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "files": [
+    "cordis.patch.yml",
+    "bridge.mjs",
+    "oauth.mjs",
+    "vault.mjs",
+    "LICENSE",
+    "README.md",
+    "native.mjs",
+    "library.mjs",
+    "library-db.mjs",
+    "library.html",
+    "library.css",
+    "library-ui.mjs",
+    "reader.mjs",
+    "locale/en.json",
+    "locale/zh.json",
+    "icon.svg",
+    "vendor"
+  ],
+  "exports": {
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  }
+}

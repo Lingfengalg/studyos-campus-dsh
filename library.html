@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>本机资料库 · StudyOS Campus</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="library.css">
+  <script type="module" src="library-ui.mjs"></script>
+</head>
+<body>
+  <header>
+    <div class="bar">
+      <div class="brand"><svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
+        <rect width="36" height="36" rx="11" fill="currentColor"/><path d="M9 11h7l2 3 2-3h7v14h-6l-3 2-3-2H9zM18 14v12" fill="none" stroke="white" stroke-width="2.3" stroke-linejoin="round"/>
+      </svg>StudyOS <span>Campus</span></div>
+      <div class="hstack"><span class="badge">仅本机</span><button id="end">结束本次使用</button></div>
+    </div>
+  </header>
+  <main>
+    <div class="lede">
+      <div><div class="kicker">DSH &nbsp; / &nbsp; 学习空间</div>
+        <h1>本机资料库</h1><p>把教材和历年卷放在一起，按考点找回原文。</p>
+      </div>
+      <div id="stats" aria-live="polite"></div>
+    </div>
+    <p id="notice" role="status"></p>
+    <section id="workspace">
+      <section class="card setup" aria-labelledby="import-title">
+        <h2 id="import-title">添加资料</h2>
+        <p class="note">文件由你选择。模型能查询标题和位置，默认不能读取原文。</p>
+        <label for="course">科目</label>
+        <input id="course" maxlength="60" placeholder="例如：线性代数" list="courses" autocomplete="off">
+        <datalist id="courses"></datalist>
+        <div class="type-year">
+          <div><label for="type">资料类型</label>
+            <select id="type">
+              <option value="auto">按文件名识别</option><option value="textbook">教材</option>
+              <option value="paper">历年试卷</option><option value="solutions">参考答案</option>
+              <option value="slides">课件</option><option value="syllabus">考试大纲</option>
+              <option value="notes">笔记</option>
+            </select>
+          </div>
+          <div><label for="year">年份（选填）</label><input inputmode="numeric" id="year" placeholder="自动识别" maxlength="4"></div>
+        </div>
+        <label class="drop" id="drop" for="choose">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20h18v-5M12 15V3m-5 5 5-5 5 5"/></svg>
+          <strong>选择文件或拖到这里</strong>
+          <span>PDF、DOCX、PPTX、MD、TXT、CSV、TSV<br>单个不超过 100 MB，一批最多 20 份</span>
+          <input type="file" id="choose" multiple accept=".pdf,.docx,.pptx,.md,.txt,.csv,.tsv">
+        </label>
+        <div id="picked"></div>
+        <button id="save" disabled class="accent">建立本地索引</button>
+        <progress id="progress" hidden max="1" value="0" aria-label="索引进度"></progress>
+        <p id="import-status" role="status"></p>
+        <p class="note">只保存文字和索引，不移动原文件，也不上传 Campus。请保留原件以便核对公式与插图。勿导入患者资料或个人隐私。</p>
+      </section>
+      <section class="shelf">
+        <div class="steps" id="steps" role="group" aria-label="按类型添加资料"></div>
+        <p id="gaps" class="note" role="status"></p>
+        <div class="card list">
+          <div class="row"><h2>我的资料</h2><span id="matches"></span></div>
+          <div class="search">
+            <input id="query" type="search" aria-label="搜索资料" placeholder="输入术语、题型或资料名">
+            <select id="filter" aria-label="筛选科目"><option value="">全部科目</option></select>
+            <button id="go">查找</button>
+          </div>
+          <div id="items"></div>
+          <button id="more" hidden>查看更多匹配页</button>
+        </div>
+        <details class="help card"><summary>Agent 可以看到什么？</summary>
+          <p>同一个 DSH 配置共用这份本机库。默认只提供资料名、科目、年份及匹配位置。需要模型读题时，先打开某份资料，再明确开启 15 分钟摘录。开启后使用同一插件进程的 DSH 会话和模型可读取这份资料，每次最多 1,200 字；关闭后不能撤回已提供的文字。</p>
+          <p>原文索引以普通 SQLite 文件保存在本机用户目录，未加密；请勿在共用账号上导入敏感资料。删除只影响本机索引，不删除原件或云端内容。关闭标签不会立即收回临时权限，点击「结束本次使用」可立即收回。页面闲置 30 分钟失效。</p>
+        </details>
+      </section>
+    </section>
+  </main>
+  <dialog id="reader" aria-labelledby="source-title">
+    <div class="row"><h2 id="source-title"></h2><button id="close" aria-label="关闭资料">关闭</button></div>
+    <div class="row"><p id="source-meta"></p><button id="edit" aria-controls="edit-fields" aria-expanded="false">编辑资料</button></div>
+    <section id="edit-fields" hidden aria-label="编辑资料信息">
+      <label for="edit-title">资料名称</label>
+      <input id="edit-title" maxlength="120" autocomplete="off">
+      <label for="edit-subject">所属科目</label>
+      <input id="edit-subject" maxlength="60" autocomplete="off" list="courses">
+      <div class="type-year">
+        <div><label for="edit-kind">资料类型</label><select id="edit-kind"></select></div>
+        <div><label for="edit-year">年份（选填）</label><input id="edit-year" placeholder="未注明" maxlength="4" inputmode="numeric"></div>
+      </div>
+      <p class="note">保存会收回本份资料的临时摘录权限，原文件与页码不变。</p>
+      <div class="row"><button id="save-edit" class="accent">保存修改</button><button id="cancel-edit">取消</button></div>
+    </section>
+    <div class="row pager">
+      <button id="prev">上一页</button>
+      <label><input type="number" id="position" min="1" aria-label="当前位置"><span id="pages"></span></label>
+      <button id="next">下一页</button>
+    </div>
+    <pre id="text"></pre>
+    <div id="missing" hidden>
+      <p>这里没有文字层，可能是扫描件或图表。可粘贴本人核对过的 OCR 文字，保留原页位置。</p>
+      <textarea id="supplement" rows="5" maxlength="100000" aria-label="本页文字"></textarea>
+      <button id="fill">补入本页文字</button>
+    </div>
+    <p class="note" id="access"></p>
+    <div class="row"><button id="grant" class="accent"></button><button id="remove" class="danger">移除本机索引</button></div>
+    <p id="reader-status" role="status"></p>
+  </dialog>
+</body>
+</html>
