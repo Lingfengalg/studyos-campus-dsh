@@ -6,11 +6,13 @@
 
 - **桌面应用**：打开「插件 → 实验性插件 → 自定义插件索引」，打开开关。在「发现 → 添加索引源」粘贴 `https://campus.840037.xyz/assets/dsh/index.json`，选择 StudyOS Campus。核对下载源为 `campus.840037.xyz` 后安装并重启应用。Web 配置也可用同一索引。这里是独立的公开索引，不是 DSH 官方背书。
 - **从发行页安装**：若 DSH Market 有「从链接安装」或「从压缩包安装」，只使用 [本插件的发行页](https://github.com/Lingfengalg/studyos-campus-dsh/releases) 里版本匹配的 `.tgz`，不要选 GitHub 自动生成的源码压缩包。也可从 [Campus 接入页](https://campus.840037.xyz/#dsh) 下载同版包。
-- 或命令行：`dsh plugin --profile web add studyos-campus-dsh@1.0.0 --registry=https://campus.840037.xyz/assets/dsh/npm/ --ignore-scripts`。按需将 web 换成 tui 或 headless。只为这一条命令选择源，不要修改全局 npm 配置。web、tui、headless 与桌面应用 desktop 是四个不同配置；系统里另装的命令行版不会替你修改桌面配置。实测环境为 Windows 桌面运行时 0.4.0-rc.2 和独立 CLI 0.2.1-rc.1，均带有 MCP Client，需要支持 node:sqlite 的 Node.js ≥22.14。
+- 或命令行：`dsh plugin --profile web add studyos-campus-dsh@1.0.1 --registry=https://campus.840037.xyz/assets/dsh/npm/ --ignore-scripts`。按需将 web 换成 tui 或 headless。只为这一条命令选择源，不要修改全局 npm 配置。web、tui、headless 与桌面应用 desktop 是四个不同配置；系统里另装的命令行版不会替你修改桌面配置。实测环境为 Windows 桌面运行时 0.4.0-rc.2 和独立 CLI 0.2.1-rc.1，均带有 MCP Client，需要支持 node:sqlite 的 Node.js ≥22.14。
 - 不需要云端账号也可以先在本地导入资料。要启用学习进度、闪卡、计划、社区等功能，在同一台有浏览器的设备上说：「连接我的 Campus。请调用 mcp__studyos__connect_campus，confirm 为 true。我会自己在浏览器授权。」只在亲自发起时确认。检查域名、当前账号、客户端 DSH 和权限，建议先只读。不要粘贴密码、授权码、验证码或回调地址。
 - 连接后问：「用 studyos_status 核对权限，再读今天的计划。不要写入。」只注册当前账号实际允许的工具；有些客户端需要刷新工具或重新打开会话。Windows 上勾选续期后使用当前用户的 DPAPI 保护授权，按配置隔离。未勾选或其他系统只保留在当前进程。需有同机浏览器和可用的 IPv4 回环临时端口。
 
 ## 不用登录，先建本地学习资料库
+
+**v1.0.1** · 本机资料库沿用 Campus 的图标、色彩、侧栏和弹窗。桌面左侧可以按类型和科目筛选；窄窗口在资料列表上方筛选。`Ctrl K` 聚焦搜索，`Alt D` 切换深浅色，`Esc` 取消确认。默认跟随系统，主题只影响本次窗口，不跨站读取设置。升级不会改变资料库目录或授权范围。
 
 首次启动时自动建立本机 SQLite / FTS5 索引，按系统用户与 DSH 配置分开，不以 Campus 账号区分。配置不同，资料库也不同。请勿在多人共用的系统账号下存放私人资料。
 

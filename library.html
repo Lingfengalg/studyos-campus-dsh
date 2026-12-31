@@ -3,32 +3,93 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f7f7fb">
   <title>本机资料库 · StudyOS Campus</title>
-  <link rel="icon" href="data:,">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="stylesheet" href="library.css">
   <script type="module" src="library-ui.mjs"></script>
 </head>
 <body>
-  <header>
-    <div class="bar">
-      <div class="brand"><svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true">
-        <rect width="36" height="36" rx="11" fill="currentColor"/><path d="M9 11h7l2 3 2-3h7v14h-6l-3 2-3-2H9zM18 14v12" fill="none" stroke="white" stroke-width="2.3" stroke-linejoin="round"/>
-      </svg>StudyOS <span>Campus</span></div>
-      <div class="hstack"><span class="badge">仅本机</span><button id="end">结束本次使用</button></div>
+  <button class="skip" id="skip">跳到我的资料</button>
+  <aside class="sidebar" aria-label="资料导航">
+    <div class="brand"><img src="icon.svg" alt="" width="36" height="36">
+      <div class="brand-title">StudyOS<span>Campus</span></div>
     </div>
-  </header>
-  <main>
-    <div class="lede">
-      <div><div class="kicker">DSH &nbsp; / &nbsp; 学习空间</div>
-        <h1>本机资料库</h1><p>把教材和历年卷放在一起，按考点找回原文。</p>
+    <div class="side-scroll" id="navigation" inert>
+      <nav id="types" aria-label="按资料类型筛选"></nav>
+      <section class="subjects" aria-labelledby="subject-label">
+        <h2 id="subject-label">我的科目</h2>
+        <div id="subjects"></div>
+        <p class="note" id="no-subjects">添加资料后，科目会显示在这里。</p>
+      </section>
+    </div>
+    <div class="side-footer">
+      <button class="theme" id="theme" aria-keyshortcuts="Alt+D"><span>深色模式</span><kbd>Alt D</kbd></button>
+    </div>
+  </aside>
+  <div class="shell">
+    <header class="bar">
+      <div class="identity">
+        <img src="icon.svg" class="mini" alt="StudyOS Campus" width="31" height="31">
+        <strong>学习工作台</strong><span class="context"><span data-icon="device"></span>DSH · 仅本机</span>
       </div>
-      <div id="stats" aria-live="polite"></div>
-    </div>
-    <p id="notice" role="status"></p>
-    <section id="workspace">
-      <section class="card setup" aria-labelledby="import-title">
-        <h2 id="import-title">添加资料</h2>
-        <p class="note">文件由你选择。模型能查询标题和位置，默认不能读取原文。</p>
+      <div class="tools">
+        <div class="search" id="search-bar" role="search" inert>
+          <button id="go" aria-label="查找" title="查找" data-icon="search"></button>
+          <input id="query" type="search" aria-label="搜索资料" aria-keyshortcuts="Control+k Meta+k"
+            placeholder="搜索资料或考点" autocomplete="off" maxlength="100">
+          <kbd>Ctrl K</kbd>
+        </div>
+        <button id="mobile-theme" class="theme icon-btn" aria-label="深色模式"></button>
+        <button id="end" disabled><span data-icon="end"></span><span>结束本次使用</span></button>
+      </div>
+    </header>
+    <main>
+      <div class="page-head">
+        <h1>本机资料库</h1>
+        <div id="stats" aria-live="polite"></div>
+        <button id="jump" class="accent" hidden><span data-icon="add"></span>添加资料</button>
+      </div>
+      <p id="notice" role="status"></p>
+      <div id="workspace" aria-busy="true" inert>
+        <section class="shelf" aria-labelledby="list-title">
+          <div class="plan card">
+            <div class="overline"><span data-icon="layers"></span>资料准备 <span id="coverage"></span></div>
+            <h2 id="focus-name">从一门课开始</h2>
+            <p id="gaps" class="note"></p>
+            <svg class="papers" viewBox="0 0 176 114" aria-hidden="true" fill="none">
+              <path d="M23 62 13 27q-2-7 5-9L45 9q6-2 10 2l8 6 53-15q7-2 9 5l17 62q2 7-5 9L46 105q-8 2-10-5Z" fill="#AC9AF8"/>
+              <rect x="33" y="18" width="109" height="83" rx="10" fill="#7356D8" transform="rotate(-6 87 60)"/>
+              <g transform="rotate(9 86 57)">
+                <rect x="56" y="9" width="76" height="92" rx="9" fill="#fff"/>
+                <path d="M68 27h29" stroke="#7959DF" stroke-width="5" stroke-linecap="round"/>
+                <path d="M68 41h50m-50 10h40m-40 10h45m-45 15h18" stroke="#C8C0F5" stroke-width="4" stroke-linecap="round"/>
+              </g>
+              <g stroke="#4D31A7" stroke-linecap="round">
+                <path d="m132 84 18 18" stroke-width="9"/>
+                <circle cx="119" cy="69" r="21" fill="#F3F1FF" stroke-width="5"/>
+                <path d="M108 66q2-7 9-8" stroke="#A996EF" stroke-width="4"/>
+              </g>
+              <path d="M156 15q1 10 10 11-9 1-10 11-1-10-10-11 9-1 10-11ZM16 77q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8Z" fill="#9574EA"/>
+            </svg>
+            <div class="steps" id="steps" role="group" aria-label="按类型添加资料"></div>
+          </div>
+          <div class="card list">
+            <div class="row">
+              <div class="list-text"><h2 id="list-title" tabindex="-1">我的资料</h2><span id="matches" role="status"></span></div>
+              <button class="link" id="clear" hidden>清除筛选</button>
+            </div>
+            <div class="compact-filters">
+              <select id="filter" aria-label="筛选科目"><option value="">全部科目</option></select>
+              <select id="kind-filter" aria-label="筛选资料类型"><option value="">全部资料</option></select>
+            </div>
+            <div id="items"></div>
+            <button id="more" hidden>查看更多匹配页</button>
+          </div>
+        </section>
+        <aside class="side" aria-label="添加资料与权限说明">
+          <section class="card setup" aria-labelledby="import-title">
+            <div class="row"><h2 id="import-title">添加资料</h2><span class="secure"><span data-icon="lock"></span>仅本机</span></div>
         <label for="course">科目</label>
         <input id="course" maxlength="60" placeholder="例如：线性代数" list="courses" autocomplete="off">
         <datalist id="courses"></datalist>
@@ -53,31 +114,26 @@
         <button id="save" disabled class="accent">建立本地索引</button>
         <progress id="progress" hidden max="1" value="0" aria-label="索引进度"></progress>
         <p id="import-status" role="status"></p>
-        <p class="note">只保存文字和索引，不移动原文件，也不上传 Campus。请保留原件以便核对公式与插图。勿导入患者资料或个人隐私。</p>
-      </section>
-      <section class="shelf">
-        <div class="steps" id="steps" role="group" aria-label="按类型添加资料"></div>
-        <p id="gaps" class="note" role="status"></p>
-        <div class="card list">
-          <div class="row"><h2>我的资料</h2><span id="matches"></span></div>
-          <div class="search">
-            <input id="query" type="search" aria-label="搜索资料" placeholder="输入术语、题型或资料名">
-            <select id="filter" aria-label="筛选科目"><option value="">全部科目</option></select>
-            <button id="go">查找</button>
-          </div>
-          <div id="items"></div>
-          <button id="more" hidden>查看更多匹配页</button>
-        </div>
-        <details class="help card"><summary>Agent 可以看到什么？</summary>
+            <p class="note fine">只在本机建索引，不移动原件、不上传 Campus。扫描页可手动补字，公式与插图请对照原件。</p>
+          </section>
+          <details class="help card"><summary><span data-icon="shield"></span>Agent 可以看到什么？</summary>
+            <p>请勿导入患者信息或他人隐私。</p>
           <p>同一个 DSH 配置共用这份本机库。默认只提供资料名、科目、年份及匹配位置。需要模型读题时，先打开某份资料，再明确开启 15 分钟摘录。开启后使用同一插件进程的 DSH 会话和模型可读取这份资料，每次最多 1,200 字；关闭后不能撤回已提供的文字。</p>
           <p>原文索引以普通 SQLite 文件保存在本机用户目录，未加密；请勿在共用账号上导入敏感资料。删除只影响本机索引，不删除原件或云端内容。关闭标签不会立即收回临时权限，点击「结束本次使用」可立即收回。页面闲置 30 分钟失效。</p>
-        </details>
+          </details>
+        </aside>
+      </div>
+      <section class="card stopped" id="stopped" hidden>
+        <span data-icon="lock"></span>
+        <h2 tabindex="-1" id="stopped-title">本次使用已结束</h2>
+        <p>已收回本轮摘录权限，索引仍保留在本机。可以关闭此页，下次从 DSH 重新打开。</p>
       </section>
-    </section>
-  </main>
+    </main>
+  </div>
   <dialog id="reader" aria-labelledby="source-title">
-    <div class="row"><h2 id="source-title"></h2><button id="close" aria-label="关闭资料">关闭</button></div>
-    <div class="row"><p id="source-meta"></p><button id="edit" aria-controls="edit-fields" aria-expanded="false">编辑资料</button></div>
+    <div class="dialog-top"><h2 id="source-title"></h2><button id="close" class="icon-btn" aria-label="关闭资料" data-icon="x"></button></div>
+    <div class="dialog-body">
+      <div class="row"><p id="source-meta"></p><button id="edit" aria-controls="edit-fields" aria-expanded="false">编辑资料</button></div>
     <section id="edit-fields" hidden aria-label="编辑资料信息">
       <label for="edit-title">资料名称</label>
       <input id="edit-title" maxlength="120" autocomplete="off">
@@ -90,6 +146,7 @@
       <p class="note">保存会收回本份资料的临时摘录权限，原文件与页码不变。</p>
       <div class="row"><button id="save-edit" class="accent">保存修改</button><button id="cancel-edit">取消</button></div>
     </section>
+      <div id="reading">
     <div class="row pager">
       <button id="prev">上一页</button>
       <label><input type="number" id="position" min="1" aria-label="当前位置"><span id="pages"></span></label>
@@ -101,9 +158,18 @@
       <textarea id="supplement" rows="5" maxlength="100000" aria-label="本页文字"></textarea>
       <button id="fill">补入本页文字</button>
     </div>
-    <p class="note" id="access"></p>
-    <div class="row"><button id="grant" class="accent"></button><button id="remove" class="danger">移除本机索引</button></div>
-    <p id="reader-status" role="status"></p>
+        <p class="note" id="access"></p>
+        <div class="row reader-actions"><button id="grant" class="accent"></button><button id="remove" class="danger">移除本机索引</button></div>
+      </div>
+      <p id="reader-status" role="status"></p>
+    </div>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+    <div class="dialog-top"><h2 id="confirm-title"></h2></div>
+    <div class="dialog-body">
+      <p id="confirm-body"></p>
+      <div class="decide"><button id="cancel" autofocus>取消</button><button class="accent" id="accept">确认</button></div>
+    </div>
   </dialog>
 </body>
 </html>

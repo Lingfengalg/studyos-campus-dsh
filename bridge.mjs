@@ -49,7 +49,7 @@ async function cloudList(id) {
   if(access) {
     if(!initialized){
       const hello=await request("campus-init","initialize",{
-        protocolVersion:version,capabilities:{},clientInfo:{name:"studyos-campus-dsh",version:"1.0.0"}
+        protocolVersion:version,capabilities:{},clientInfo:{name:"studyos-campus-dsh",version:"1.0.1"}
       },access);
       if(hello){
         if(hello.protocolVersion!==version || hello.serverInfo?.name!=="studyos-campus" ||
@@ -126,7 +126,7 @@ async function handle(line) {
       ready();
       if(["2025-11-25","2025-06-18","2025-03-26"].includes(params.protocolVersion))version=params.protocolVersion;
       return send({id,result:{protocolVersion:version,capabilities:{tools:{listChanged:true}},
-        serverInfo:{name:"studyos-campus-dsh",version:"1.0.0"},instructions}});
+        serverInfo:{name:"studyos-campus-dsh",version:"1.0.1"},instructions}});
     }
     if(method==="ping")return send({id,result:{}});
     if(method==="tools/list")return send({id,result:await list(id)});
